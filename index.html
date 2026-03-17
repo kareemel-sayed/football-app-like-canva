@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Football Canva Mobile v5 - Kareem ElSayed</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-2: #0f131b;
+      --line: #252a36;
+      --line-2: #31384a;
+      --text: #ffffff;
+      --muted: #a8b0c4;
+      --accent: #ffd84d;
+      --success: #1f9d64;
+      --danger: #b83a3a;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { min-height:100vh; }
+    .wrap { max-width: 1500px; margin: 0 auto; padding: 16px; padding-bottom: 92px; }
+    .hero { text-align:center; margin-bottom:16px; }
+    .hero h1 { margin:0 0 8px; font-size: clamp(24px, 4vw, 36px); }
+    .hero p { margin:0; color:var(--muted); line-height:1.8; font-size:15px; }
+    .layout { display:grid; grid-template-columns: minmax(330px, 460px) 1fr; gap:16px; align-items:start; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:15px; box-shadow:0 14px 26px rgba(0,0,0,.22); margin-bottom:14px; }
+    .card h2, .card h3 { margin:0 0 12px; font-size:18px; }
+    .row { margin-bottom:12px; }
+    .label { display:block; margin-bottom:8px; font-size:14px; font-weight:bold; color:#e1e7f4; }
+    .muted, .status-line { color:var(--muted); font-size:13px; line-height:1.7; }
+    input[type="file"], input[type="text"], input[type="number"], select, textarea {
+      width:100%; padding:12px; border-radius:13px; border:1px solid var(--line-2); background:var(--panel-2); color:var(--text); outline:none; font-size:15px;
+    }
+    textarea { min-height: 88px; resize: vertical; line-height: 1.7; }
+    input[type="range"] { width:100%; margin:0; accent-color:var(--accent); min-height:34px; }
+    input[type="checkbox"] { width:18px; height:18px; accent-color:var(--accent); }
+    button { width:100%; border:0; border-radius:13px; padding:13px 14px; font-size:15px; font-weight:bold; cursor:pointer; touch-action: manipulation; transition: transform .15s ease, opacity .15s ease; }
+    button:active { transform:scale(.98); } button:disabled { opacity:.55; cursor:not-allowed; }
+    .primary { background:var(--accent); color:#111; } .secondary { background:#283041; color:#fff; } .success { background:var(--success); color:#fff; } .danger { background:var(--danger); color:#fff; }
+    .two, .three, .four, .btns { display:grid; gap:10px; }
+    .two { grid-template-columns:1fr 1fr; } .three { grid-template-columns:repeat(3,1fr); } .four { grid-template-columns:repeat(4,1fr); } .btns { grid-template-columns:1fr 1fr; }
+    .chip-row { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+    .chip { border:1px solid var(--line-2); background:var(--panel-2); border-radius:13px; padding:12px 10px; text-align:center; font-size:14px; font-weight:bold; cursor:pointer; user-select:none; }
+    .chip.active { background:var(--accent); color:#111; border-color:var(--accent); }
+    .palette-group { margin-top:12px; padding:12px; border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.02); }
+    .palette-title { margin:0 0 10px; font-size:13px; color:var(--muted); font-weight:bold; }
+    .swatches { display:grid; grid-template-columns:repeat(6, 1fr); gap:10px; }
+    .swatch { height:38px; border-radius:12px; border:2px solid rgba(255,255,255,.12); cursor:pointer; position:relative; box-shadow:inset 0 0 0 1px rgba(0,0,0,.18); }
+    .swatch.active::after { content:"✓"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:bold; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.55); font-size:16px; }
+    .preset-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    .preset-btn { width:100%; background:var(--panel-2); color:var(--text); border:1px solid var(--line-2); border-radius:14px; padding:12px; text-align:right; line-height:1.5; }
+    .preset-btn small { display:block; color:var(--muted); font-size:12px; margin-top:4px; font-weight:normal; }
+    .inline-check { display:flex; align-items:center; gap:8px; background:var(--panel-2); border:1px solid var(--line-2); padding:11px 12px; border-radius:13px; min-height:47px; }
+    .preview-panel { display:flex; flex-direction:column; gap:14px; min-width:0; }
+    .preview-meta { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .canvas-shell { position:relative; background:#090c12; border:1px solid var(--line); border-radius:18px; overflow:auto; min-height:520px; display:flex; align-items:center; justify-content:center; padding:14px; }
+    canvas { display:block; max-width:100%; height:auto; background:#000; border-radius:16px; box-shadow:0 16px 40px rgba(0,0,0,.35); touch-action:none; user-select:none; }
+    .overlay-pill { position:absolute; right:14px; bottom:14px; background:rgba(15,19,27,.88); border:1px solid rgba(255,255,255,.08); border-radius:999px; padding:9px 12px; font-size:12px; color:#d9dfef; pointer-events:none; backdrop-filter:blur(8px); }
+    .floating-edit-btn { position:absolute; z-index:6; width:auto; min-width:66px; padding:8px 12px; border-radius:999px; background:rgba(255,216,77,.96); color:#171717; font-size:12px; font-weight:800; box-shadow:0 10px 24px rgba(0,0,0,.28); display:none; }
+    .floating-quick-menu { position:absolute; z-index:7; display:none; min-width:156px; padding:8px; border-radius:16px; background:rgba(15,19,27,.96); border:1px solid rgba(255,255,255,.10); box-shadow:0 18px 40px rgba(0,0,0,.35); backdrop-filter:blur(10px); }
+    .floating-quick-menu .quick-menu-grid { display:grid; gap:6px; }
+    .floating-quick-menu button { width:100%; padding:10px 12px; border-radius:11px; font-size:13px; text-align:center; }
+    .floating-quick-menu button.delete { background:#7b2d2d; }
+    .small-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .nudge-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; max-width:250px; margin:0 auto; }
+    .nudge-grid .empty { visibility:hidden; }
+    .sticky-actions { position:fixed; right:10px; left:10px; bottom:10px; z-index:30; display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; background:rgba(15,17,21,.92); border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:10px; backdrop-filter:blur(10px); box-shadow:0 18px 30px rgba(0,0,0,.28); }
+    .sticky-actions button { padding:12px 10px; font-size:14px; }
+    .layer-list { display:flex; flex-direction:column; gap:8px; }
+    .layer-item { background:var(--panel-2); border:1px solid var(--line-2); border-radius:14px; padding:10px; display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; }
+    .layer-item.active { border-color:var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .layer-item-title { font-weight:bold; font-size:14px; }
+    .layer-item-sub { color:var(--muted); font-size:12px; margin-top:3px; }
+    .layer-actions { display:flex; gap:6px; flex-wrap:wrap; }
+    .mini-btn { width:auto; min-width:42px; padding:8px 10px; border-radius:10px; background:#273044; color:#fff; font-size:12px; }
+    .mini-btn.warn { background:#7a6320; } .mini-btn.bad { background:#7b2d2d; }
+    .section-note { padding:10px 12px; background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:12px; color:var(--muted); font-size:13px; line-height:1.7; }
+    @media (max-width:1080px) { .layout { grid-template-columns:1fr; } .preview-panel { order:-1; } .canvas-shell { min-height:330px; } }
+    .site-footer { max-width:1500px; margin:0 auto; padding:0 16px 18px; }
+    .footer-card { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 16px; border-radius:18px; background:var(--panel); border:1px solid var(--line); box-shadow:0 14px 26px rgba(0,0,0,.22); }
+    .footer-brand { display:flex; align-items:center; gap:12px; min-width:0; }
+    .footer-brand img { width:54px; height:54px; object-fit:contain; border-radius:14px; background:#000; padding:6px; }
+    .footer-brand-text { min-width:0; }
+    .footer-brand-text strong { display:block; font-size:15px; }
+    .footer-brand-text span { display:block; font-size:13px; color:var(--muted); margin-top:4px; }
+    .footer-link { width:auto; min-width:220px; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; padding:12px 16px; border-radius:13px; background:var(--accent); color:#111; font-weight:bold; }
+    .footer-link:hover { opacity:.94; }
+    @media (max-width:720px) { .site-footer { padding:0 12px 16px; } .footer-card { flex-direction:column; align-items:stretch; text-align:center; } .footer-brand { justify-content:center; } .footer-link { width:100%; min-width:0; } }
+    @media (max-width:720px) { .wrap { padding:12px; } .card { padding:14px; border-radius:16px; } .two, .three, .four, .btns, .chip-row, .small-grid, .preset-grid { grid-template-columns:1fr; } button, input, select, textarea { font-size:16px; } .preview-meta { align-items:flex-start; flex-direction:column; } .layer-item { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>⚽ Football Canva Mobile v5</h1>
+      <p>نسخة أقوى للتيم: Multi Text Layers + Layer Order + Templates + Logo Library + Autosave، مع Drag / Pinch Zoom / Rotate للموبايل.</p>
+    </div>
+
+    <div class="layout">
+      <div>
+        <div class="card">
+          <h2>1) مقاس التصميم</h2>
+          <div class="chip-row" id="sizeChips">
+            <div class="chip active" data-size="portrait">1080×1350</div>
+            <div class="chip" data-size="square">1080×1080</div>
+            <div class="chip" data-size="landscape">1920×1080</div>
+            <div class="chip" data-size="reset">Reset</div>
+          </div>
+          <div class="status-line" style="margin-top:10px;" id="sizeStatus">المقاس الحالي: 1080 × 1350</div>
+        </div>
+
+        <div class="card">
+          <h2>2) الملفات والمكتبات</h2>
+          <div class="row">
+            <label class="label">الصورة الأساسية</label>
+            <input type="file" id="bgInput" accept="image/*" />
+          </div>
+          <div class="row two">
+            <div>
+              <label class="label">رفع لوجو جديد</label>
+              <input type="file" id="logoInput" accept="image/*" />
+            </div>
+            <div>
+              <label class="label">اسم اللوجو</label>
+              <input type="text" id="logoName" placeholder="مثال: Premier League" />
+            </div>
+          </div>
+          <div class="row btns">
+            <button class="success" id="saveLogoBtn" type="button">حفظ اللوجو بالمكتبة</button>
+            <button class="secondary" id="addLogoLayerBtn" type="button">إضافة لوجو Layer</button>
+          </div>
+          <div class="row two">
+            <div>
+              <label class="label">مكتبة اللوجوهات</label>
+              <select id="savedLogosSelect"></select>
+            </div>
+            <div class="btns" style="margin-top:26px;">
+              <button class="secondary" id="applySavedLogoBtn" type="button">استخدم اللوجو</button>
+              <button class="danger" id="deleteSavedLogoBtn" type="button">حذف اللوجو</button>
+            </div>
+          </div>
+          <hr style="border-color:var(--line); opacity:.35; margin:14px 0;" />
+          <div class="row two">
+            <div>
+              <label class="label">رفع فريم جديد</label>
+              <input type="file" id="frameInput" accept="image/*" />
+            </div>
+            <div>
+              <label class="label">اسم الفريم</label>
+              <input type="text" id="frameName" placeholder="مثال: Match Result Frame" />
+            </div>
+          </div>
+          <div class="row btns">
+            <button class="success" id="saveFrameBtn" type="button">حفظ الفريم</button>
+            <button class="secondary" id="useFrameTempBtn" type="button">استخدامه الآن</button>
+          </div>
+          <div class="row btns">
+            <button class="secondary" id="exportFramesBtn" type="button">تصدير الفريمات للتيم</button>
+            <button class="secondary" id="importFramesBtn" type="button">استيراد فريمات</button>
+          </div>
+          <div class="row btns">
+            <button class="secondary" id="importFramesFolderBtn" type="button">استيراد فولدر فريمات</button>
+            <button class="secondary" id="refreshTeamFramesBtn" type="button">تحديث فريمات التيم</button>
+          </div>
+          <input type="file" id="importFramesInput" accept=".json,application/json" style="display:none;" />
+          <input type="file" id="importFramesFolderInput" accept="image/*" multiple webkitdirectory directory style="display:none;" />
+          <div class="row two">
+            <div>
+              <label class="label">الفريمات المحفوظة للمقاس الحالي</label>
+              <select id="savedFramesSelect" size="8"></select>
+            </div>
+            <div class="btns" style="margin-top:26px;">
+              <button class="secondary" id="applySavedFrameBtn" type="button">تفعيل الفريم</button>
+              <button class="danger" id="deleteSavedFrameBtn" type="button">حذف الفريم</button>
+            </div>
+          </div>
+          <div class="muted">كل اللوجوهات والفريمات بتتحفظ داخل نفس المتصفح على نفس الجهاز ✅ (الحفظ الثقيل للفريمات داخل قاعدة المتصفح)</div>
+          <div class="muted">فريمات التيم يمكن تحميلها تلقائيًا من الملف <b>team-frames/manifest.json</b> داخل GitHub لو أضفته مرة واحدة ✅</div>
+        </div>
+
+        <div class="card">
+          <h2>3) القوالب الجاهزة</h2>
+          <div class="preset-grid" id="templateButtons">
+            <button class="preset-btn" type="button" data-template="breaking">Breaking News<small>عنوان كبير + لوجو + فريم خبر</small></button>
+            <button class="preset-btn" type="button" data-template="result">Match Result<small>نتيجة كبيرة + سطر سفلي</small></button>
+            <button class="preset-btn" type="button" data-template="lineup">Lineup<small>عنوان + 3 سطور جاهزة</small></button>
+            <button class="preset-btn" type="button" data-template="transfer">Transfer<small>عنوان انتقال + سطر توضيحي</small></button>
+          </div>
+          <div class="section-note" style="margin-top:12px;">القالب بيضيف Text Layers جاهزة سريعة. الفريم أو اللوجو لو موجودين في المكتبة تقدر تطبقهم بعد القالب مباشرة ✨</div>
+        </div>
+
+        <div class="card">
+          <h2>4) الطبقات Layers</h2>
+          <div class="row btns">
+            <button class="primary" id="addTextLayerBtn" type="button">+ إضافة Text Layer</button>
+            <button class="secondary" id="duplicateLayerBtn" type="button">تكرار Layer</button>
+          </div>
+          <div class="row btns">
+            <button class="secondary" id="moveUpBtn" type="button">⬆️ للأمام</button>
+            <button class="secondary" id="moveDownBtn" type="button">⬇️ للخلف</button>
+          </div>
+          <div class="layer-list" id="layerList"></div>
+          <div class="muted" style="margin-top:10px;">آخر Layer في القائمة هي اللي فوق في التصميم. الفريم دائمًا فوق الجميع.</div>
+        </div>
+
+        <div class="card">
+          <h2>5) خصائص الـ Layer النشطة</h2>
+          <div class="row status-line" id="activeLayerText">Layer نشطة: الصورة</div>
+          <div class="row" id="textEditorWrap">
+            <label class="label">النص</label>
+            <textarea id="textValue" placeholder="اكتب النص هنا"></textarea>
+          </div>
+          <div class="row four" id="textControlsWrap">
+            <div>
+              <label class="label">حجم الخط</label>
+              <input type="number" id="fontSize" value="86" min="12" max="240" />
+            </div>
+            <div>
+              <label class="label">الخط</label>
+              <select id="fontFamily">
+                <option value="Arial, sans-serif">Arial</option>
+                <option value="Tahoma, sans-serif">Tahoma</option>
+                <option value="Verdana, sans-serif">Verdana</option>
+                <option value="Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif">Impact</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+                <option value="'Arial Black', Gadget, sans-serif">Arial Black</option>
+                <option value="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">System UI</option>
+              </select>
+            </div>
+            <div>
+              <label class="label">لون الخط</label>
+              <input type="text" id="textColor" value="#ffffff" />
+            </div>
+            <div>
+              <label class="label">لون الـ Stroke</label>
+              <input type="text" id="strokeColor" value="#000000" />
+            </div>
+          </div>
+          <div class="row two" id="textControlsWrap2">
+            <div>
+              <label class="label">سمك الـ Stroke</label>
+              <input type="range" id="strokeWidth" min="0" max="20" step="1" value="6" />
+            </div>
+            <div>
+              <label class="label">المحاذاة</label>
+              <select id="textAlign">
+                <option value="center">وسط</option>
+                <option value="right">يمين</option>
+                <option value="left">شمال</option>
+              </select>
+            </div>
+          </div>
+          <div class="palette-group" id="textPaletteWrap">
+            <div class="palette-title">ألوان سريعة للنص</div>
+            <div class="swatches" id="textPalette"></div>
+            <div class="palette-title" style="margin-top:10px;">ألوان سريعة للـ Stroke</div>
+            <div class="swatches" id="strokePalette"></div>
+          </div>
+          <div class="palette-group" id="textPresetWrap">
+            <div class="palette-title">ستايلات نص سريعة</div>
+            <div class="preset-grid" id="textPresets">
+              <button class="preset-btn" type="button" data-preset="breaking">Breaking News<small>أبيض + Stroke قوي</small></button>
+              <button class="preset-btn" type="button" data-preset="result">Match Result<small>أصفر واضح للأرقام</small></button>
+              <button class="preset-btn" type="button" data-preset="lineup">Lineup<small>ستايل تشكيل أنيق</small></button>
+              <button class="preset-btn" type="button" data-preset="transfer">Transfer<small>سماوي + حد داكن</small></button>
+            </div>
+          </div>
+          <div class="row two" style="margin-top:12px;">
+            <div class="inline-check"><input type="checkbox" id="layerVisible" checked /> <label for="layerVisible">إظهار Layer</label></div>
+            <div class="inline-check"><input type="checkbox" id="layerLocked" /> <label for="layerLocked">Lock Layer</label></div>
+          </div>
+          <div class="row four">
+            <div>
+              <label class="label">X</label>
+              <input type="number" id="layerX" />
+            </div>
+            <div>
+              <label class="label">Y</label>
+              <input type="number" id="layerY" />
+            </div>
+            <div>
+              <label class="label">Scale</label>
+              <input type="number" id="layerScale" step="0.01" min="0.05" max="10" />
+            </div>
+            <div>
+              <label class="label">Rotate</label>
+              <input type="number" id="layerRotate" step="1" min="-360" max="360" />
+            </div>
+          </div>
+          <div class="row" id="bgFitWrap">
+            <label class="label">طريقة عرض الصورة</label>
+            <select id="bgFit">
+              <option value="cover">Cover</option>
+              <option value="contain">Contain</option>
+            </select>
+          </div>
+          <div class="row btns">
+            <button class="secondary" id="resetLayerBtn" type="button">Reset Layer</button>
+            <button class="secondary" id="centerLayerBtn" type="button">Center Layer</button>
+          </div>
+          <div class="nudge-grid">
+            <div class="empty"></div>
+            <button class="mini-btn" id="nudgeUp" type="button">⬆️</button>
+            <div class="empty"></div>
+            <button class="mini-btn" id="nudgeLeft" type="button">⬅️</button>
+            <button class="mini-btn warn" id="deleteLayerBtn" type="button">🗑</button>
+            <button class="mini-btn" id="nudgeRight" type="button">➡️</button>
+            <div class="empty"></div>
+            <button class="mini-btn" id="nudgeDown" type="button">⬇️</button>
+            <div class="empty"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-panel">
+        <div class="card">
+          <div class="preview-meta">
+            <div>
+              <h2 style="margin:0 0 6px;">المعاينة المباشرة</h2>
+              <div class="muted" id="statusText">جاهز للشغل ✨</div>
+              <div class="muted" id="projectText">Autosave: شغال</div>
+            </div>
+            <div class="inline-check"><input type="checkbox" id="showGuides" checked /> <label for="showGuides">Show Guides</label></div>
+          </div>
+          <div class="row" id="quickTextEditorWrap" style="display:none; margin-bottom:12px;">
+            <label class="label">كتابة سريعة للنص النشط</label>
+            <textarea id="quickTextValue" placeholder="اكتب هنا من غير ما تنزل لتحت"></textarea>
+          </div>
+          <div class="row" id="directTextEditWrap" style="display:none; margin-bottom:12px;">
+            <label class="label">تعديل مباشر على النص</label>
+            <textarea id="directTextInput" placeholder="اكتب مباشرة على النص"></textarea>
+          </div>
+          <div class="row" id="quickColorWrap" style="display:none; margin-bottom:12px;">
+            <label class="label">ألوان سريعة</label>
+            <div class="palette" id="quickTextColors"></div>
+          </div>
+          <div class="row" id="textStyleWrap" style="display:none; margin-bottom:12px;">
+            <label class="label">ستايلات النص المحفوظة</label>
+            <div class="row btns">
+              <button class="secondary" id="saveTextStyleBtn" type="button">حفظ ستايل النص</button>
+              <button class="secondary" id="applyTextStyleBtn" type="button">تفعيل الستايل</button>
+            </div>
+            <select id="savedTextStylesSelect"></select>
+          </div>
+          <div class="canvas-shell">
+            <canvas id="canvas" width="1080" height="1350"></canvas>
+            <div class="overlay-pill" id="gesturePill">Drag • Pinch Zoom • Rotate</div>
+            <button class="floating-edit-btn" id="floatingEditBtn" type="button">Edit</button>
+            <div class="floating-quick-menu" id="textQuickMenu">
+              <div class="quick-menu-grid">
+                <button type="button" data-action="edit">Edit</button>
+                <button type="button" data-action="duplicate">Duplicate</button>
+                <button type="button" data-action="hide">Hide</button>
+                <button type="button" data-action="lock">Lock</button>
+                <button class="delete" type="button" data-action="delete">Delete</button>
+              </div>
+            </div>
+          </div>
+          <div class="row btns" style="margin-top:12px;">
+            <button class="primary" id="renderBtn" type="button">تحديث</button>
+            <button class="secondary" id="previewCleanBtn" type="button">Preview Clean Export</button>
+          </div>
+          <div class="row btns">
+            <button class="success" id="downloadPngBtn" type="button">تحميل PNG</button>
+            <button class="success" id="downloadJpgBtn" type="button">تحميل JPG</button>
+          </div>
+          <div class="row btns">
+            <button class="secondary" id="toggleGuidesBtn" type="button">Show / Hide Guides</button>
+            <button class="secondary" id="saveProjectBtn" type="button">حفظ يدوي الآن</button>
+          </div>
+          <div class="row two">
+            <div class="inline-check"><input type="checkbox" id="highQuality" checked /> <label for="highQuality">جودة أعلى</label></div>
+            <button class="danger" id="resetProjectBtn" type="button">Reset Project</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sticky-actions">
+    <button class="secondary" id="stickyRenderBtn" type="button">تحديث</button>
+    <button class="success" id="stickyPngBtn" type="button">PNG</button>
+    <button class="primary" id="stickySaveBtn" type="button">Save</button>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-card">
+      <div class="footer-brand">
+        <img src="assets/kareem-logo.png" alt="Kareem ElSayed Logo" />
+        <div class="footer-brand-text">
+          <strong>Designed by Kareem ElSayed</strong>
+          <span>تابع الصفحة الرسمية على فيسبوك</span>
+        </div>
+      </div>
+      <a class="footer-link" href="https://www.facebook.com/Kareem.ElSayeeed/" target="_blank" rel="noopener noreferrer">صفحة فيسبوك</a>
+    </div>
+  </footer>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const canvasShell = canvas.closest('.canvas-shell');
+    const ctx = canvas.getContext('2d');
+    const sizeChips = Array.from(document.querySelectorAll('#sizeChips .chip'));
+    const sizeStatus = document.getElementById('sizeStatus');
+    const statusText = document.getElementById('statusText');
+    const projectText = document.getElementById('projectText');
+    const gesturePill = document.getElementById('gesturePill');
+    const floatingEditBtn = document.getElementById('floatingEditBtn');
+    const textQuickMenu = document.getElementById('textQuickMenu');
+    const showGuidesInput = document.getElementById('showGuides');
+    const highQualityInput = document.getElementById('highQuality');
+    const activeLayerText = document.getElementById('activeLayerText');
+    const layerList = document.getElementById('layerList');
+
+    const bgInput = document.getElementById('bgInput');
+    const logoInput = document.getElementById('logoInput');
+    const logoNameInput = document.getElementById('logoName');
+    const savedLogosSelect = document.getElementById('savedLogosSelect');
+    const frameInput = document.getElementById('frameInput');
+    const frameNameInput = document.getElementById('frameName');
+    const savedFramesSelect = document.getElementById('savedFramesSelect');
+    const exportFramesBtn = document.getElementById('exportFramesBtn');
+    const importFramesBtn = document.getElementById('importFramesBtn');
+    const importFramesInput = document.getElementById('importFramesInput');
+    const importFramesFolderBtn = document.getElementById('importFramesFolderBtn');
+    const importFramesFolderInput = document.getElementById('importFramesFolderInput');
+    const refreshTeamFramesBtn = document.getElementById('refreshTeamFramesBtn');
+
+    const textValueInput = document.getElementById('textValue');
+    const quickTextEditorWrap = document.getElementById('quickTextEditorWrap');
+    const quickTextValueInput = document.getElementById('quickTextValue');
+    const directTextEditWrap = document.getElementById('directTextEditWrap');
+    const directTextInput = document.getElementById('directTextInput');
+    const quickColorWrap = document.getElementById('quickColorWrap');
+    const quickTextColors = document.getElementById('quickTextColors');
+    const textStyleWrap = document.getElementById('textStyleWrap');
+    const saveTextStyleBtn = document.getElementById('saveTextStyleBtn');
+    const applyTextStyleBtn = document.getElementById('applyTextStyleBtn');
+    const savedTextStylesSelect = document.getElementById('savedTextStylesSelect');
+    const fontSizeInput = document.getElementById('fontSize');
+    const fontFamilyInput = document.getElementById('fontFamily');
+    const textColorInput = document.getElementById('textColor');
+    const strokeColorInput = document.getElementById('strokeColor');
+    const strokeWidthInput = document.getElementById('strokeWidth');
+    const textAlignInput = document.getElementById('textAlign');
+    const layerVisibleInput = document.getElementById('layerVisible');
+    const layerLockedInput = document.getElementById('layerLocked');
+    const layerXInput = document.getElementById('layerX');
+    const layerYInput = document.getElementById('layerY');
+    const layerScaleInput = document.getElementById('layerScale');
+    const layerRotateInput = document.getElementById('layerRotate');
+    const bgFitInput = document.getElementById('bgFit');
+
+    const textEditorWrap = document.getElementById('textEditorWrap');
+    const textControlsWrap = document.getElementById('textControlsWrap');
+    const textControlsWrap2 = document.getElementById('textControlsWrap2');
+    const textPaletteWrap = document.getElementById('textPaletteWrap');
+    const textPresetWrap = document.getElementById('textPresetWrap');
+    const bgFitWrap = document.getElementById('bgFitWrap');
+
+    const sizes = {
+      portrait: { width: 1080, height: 1350, label: '1080 × 1350' },
+      square: { width: 1080, height: 1080, label: '1080 × 1080' },
+      landscape: { width: 1920, height: 1080, label: '1920 × 1080' }
+    };
+
+    const storage = {
+      frames: 'football.v5.frames',
+      logos: 'football.v5.logos',
+      textStyles: 'football.v5.textStyles',
+      project: 'football.v5.project',
+      lastFrame: 'football.v5.lastFrame'
+    };
+    const framesDbConfig = { name: 'footballFramesDB', store: 'frames' };
+    const teamFramesManifestUrl = './team-frames/manifest.json';
+
+    const palettes = ['#ffffff','#000000','#ffd84d','#ff3b30','#00c2ff','#00d084','#f97316','#a855f7','#ef4444','#1d4ed8','#94a3b8','#111827'];
+    const textPresets = {
+      breaking: { fontFamily: "Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif", fontSize: 96, color: '#ffffff', strokeColor: '#000000', strokeWidth: 7, align: 'center' },
+      result: { fontFamily: "'Arial Black', Gadget, sans-serif", fontSize: 110, color: '#ffd84d', strokeColor: '#111111', strokeWidth: 8, align: 'center' },
+      lineup: { fontFamily: 'Tahoma, sans-serif', fontSize: 78, color: '#ffffff', strokeColor: '#1f2937', strokeWidth: 5, align: 'center' },
+      transfer: { fontFamily: "'Trebuchet MS', sans-serif", fontSize: 88, color: '#00c2ff', strokeColor: '#111827', strokeWidth: 6, align: 'center' }
+    };
+
+    const app = {
+      sizeKey: 'portrait',
+      activeLayerId: 'background',
+      background: { id:'background', type:'image', name:'الصورة الأساسية', visible:true, locked:false, x:540, y:675, scale:1, rotation:0, fit:'cover', image:null },
+      textLayers: [],
+      logoLayers: [],
+      frame: { id:'frame', type:'frame', name:'الفريم', visible:true, locked:false, image:null, frameId:'' },
+      tempFrameImage: null,
+      tempFrameDataUrl: '',
+      tempFrameSourceName: '',
+      tempLogoImage: null,
+      tempLogoDataUrl: '',
+      tempLogoSourceName: '',
+      savedFrames: { portrait:[], square:[], landscape:[] },
+      savedLogos: [],
+      layerBoxes: {},
+      previewTimer: null,
+      autosaveTimer: null,
+      projectSavedAt: null,
+      nextId: 1,
+      teamFramesLoaded: false,
+      savedTextStyles: [],
+      directEditingLayerId: '',
+      contentOrder: []
+    };
+
+    const pointers = new Map();
+    const gesture = { dragging:false, startX:0, startY:0, startLayerX:0, startLayerY:0, pinchStartDistance:0, pinchStartAngle:0, pinchStartScale:1, pinchStartRotation:0, hintTimer:null, moved:false, downLayerId:null, dragCandidateId:'', longPressTimer:null, longPressTriggered:false, lastTapAt:0, lastTapLayerId:'', suppressClickUntil:0, clickTapAt:0, clickTapLayerId:'' };
+
+    function newId(prefix) { return `${prefix}-${Date.now()}-${app.nextId++}`; }
+    function cloneData(obj) { return JSON.parse(JSON.stringify(obj)); }
+    function getCanvasSize() { return sizes[app.sizeKey]; }
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+    function radians(deg) { return deg * Math.PI / 180; }
+    function degrees(rad) { return rad * 180 / Math.PI; }
+    function normalizeColor(value, fallback) { const raw = String(value || '').trim(); return /^#[0-9a-fA-F]{6}$/.test(raw) ? raw.toLowerCase() : fallback; }
+
+    function createTextLayer(text = 'عنوان جديد') {
+      const size = getCanvasSize();
+      return { id:newId('text'), type:'text', name:`Text ${app.textLayers.length + 1}`, visible:true, locked:false, x:size.width/2, y:Math.round(size.height * 0.18) + (app.textLayers.length * 90), scale:1, rotation:0, text, fontSize:86, fontFamily:'Arial, sans-serif', color:'#ffffff', strokeColor:'#000000', strokeWidth:6, align:'center' };
+    }
+
+    function createLogoLayer(img = null, name = 'لوجو') {
+      const size = getCanvasSize();
+      return { id:newId('logo'), type:'logo', name, visible:true, locked:false, x:size.width - 150, y:150 + (app.logoLayers.length * 100), scale:1, rotation:0, baseMax:170, image:img };
+    }
+
+    function rebuildContentOrderFromArrays() {
+      app.contentOrder = [...app.textLayers, ...app.logoLayers].map(layer => layer.id);
+      if (!app.contentOrder.includes(app.frame.id)) app.contentOrder.push(app.frame.id);
+    }
+    function ensureContentOrder() {
+      const existingIds = new Set([...app.textLayers, ...app.logoLayers].map(layer => layer.id).concat(app.frame.id));
+      const ordered = Array.isArray(app.contentOrder) ? app.contentOrder.filter(id => existingIds.has(id)) : [];
+      const seen = new Set(ordered);
+      [...app.textLayers, ...app.logoLayers].forEach(layer => {
+        if (!seen.has(layer.id)) ordered.push(layer.id);
+      });
+      if (!seen.has(app.frame.id) && !ordered.includes(app.frame.id)) ordered.push(app.frame.id);
+      app.contentOrder = ordered;
+    }
+    function registerContentLayer(layer, insertAfterId = null) {
+      ensureContentOrder();
+      app.contentOrder = app.contentOrder.filter(id => id !== layer.id);
+      if (insertAfterId && app.contentOrder.includes(insertAfterId)) {
+        const index = app.contentOrder.indexOf(insertAfterId);
+        app.contentOrder.splice(index + 1, 0, layer.id);
+      } else {
+        app.contentOrder.push(layer.id);
+      }
+    }
+    function removeContentLayerId(id) {
+      ensureContentOrder();
+      app.contentOrder = app.contentOrder.filter(item => item !== id);
+    }
+    function getContentLayers() {
+      ensureContentOrder();
+      return [app.background, ...app.contentOrder.map(id => id === app.frame.id ? app.frame : [...app.textLayers, ...app.logoLayers].find(layer => layer.id === id)).filter(Boolean)];
+    }
+    function getAllLayers() { return getContentLayers(); }
+    function findLayerById(id) { return getAllLayers().find(layer => layer.id === id); }
+    function hideFloatingEditButton() { floatingEditBtn.style.display = 'none'; }
+    function hideTextQuickMenu() { textQuickMenu.style.display = 'none'; }
+    function blockFloatingEditButton(ms = 350) {
+      gesture.blockFloatingEditUntil = Date.now() + ms;
+      floatingEditBtn.style.pointerEvents = 'none';
+      hideFloatingEditButton();
+      clearTimeout(gesture.blockFloatingEditTimer);
+      gesture.blockFloatingEditTimer = setTimeout(() => {
+        gesture.blockFloatingEditUntil = 0;
+        floatingEditBtn.style.pointerEvents = '';
+        updateCanvasFloatingControls();
+      }, ms);
+    }
+    function stopDirectTextEditing() {
+      if (!app.directEditingLayerId) return;
+      app.directEditingLayerId = '';
+      syncEditorsFromLayer();
+    }
+    function openDirectTextEditing(layerId = app.activeLayerId) {
+      const layer = findLayerById(layerId);
+      if (!layer || layer.type !== 'text' || layer.locked || layer.visible === false) return;
+      app.directEditingLayerId = layer.id;
+      setActiveLayer(layer.id, { keepEditing: true });
+      hideTextQuickMenu();
+      setTimeout(() => { focusDirectTextEditor(); }, 30);
+    }
+    function getCanvasOverlayMetrics() {
+      const canvasRect = canvas.getBoundingClientRect();
+      const shellRect = canvasShell.getBoundingClientRect();
+      return {
+        scaleX: canvasRect.width / canvas.width,
+        scaleY: canvasRect.height / canvas.height,
+        offsetLeft: canvasRect.left - shellRect.left + canvasShell.scrollLeft,
+        offsetTop: canvasRect.top - shellRect.top + canvasShell.scrollTop,
+        shellWidth: canvasShell.clientWidth
+      };
+    }
+    function placeOverlayElement(element, left, top) {
+      element.style.left = `${Math.round(left)}px`;
+      element.style.top = `${Math.round(top)}px`;
+    }
+    function updateCanvasFloatingControls() {
+      const layer = getActiveLayer();
+      const box = layer && app.layerBoxes[layer.id];
+      if (Date.now() < (gesture.blockFloatingEditUntil || 0)) {
+        hideFloatingEditButton();
+        return;
+      }
+      if (!layer || layer.type !== 'text' || !box || layer.visible === false || app.directEditingLayerId === layer.id) {
+        hideFloatingEditButton();
+        if (textQuickMenu.style.display !== 'none' && app.directEditingLayerId === layer.id) hideTextQuickMenu();
+        return;
+      }
+      const m = getCanvasOverlayMetrics();
+      const centerX = m.offsetLeft + (box.x * m.scaleX);
+      const topY = m.offsetTop + ((box.y - (box.height / 2)) * m.scaleY);
+      floatingEditBtn.style.display = 'block';
+      placeOverlayElement(floatingEditBtn, centerX - (floatingEditBtn.offsetWidth / 2), topY - floatingEditBtn.offsetHeight - 10);
+      if (textQuickMenu.style.display !== 'none') {
+        const menuLeft = Math.min(Math.max(12, centerX - (textQuickMenu.offsetWidth / 2)), Math.max(12, m.shellWidth - textQuickMenu.offsetWidth - 12));
+        placeOverlayElement(textQuickMenu, menuLeft, topY + 12);
+      }
+    }
+    function openTextQuickMenu(layerId = app.activeLayerId) {
+      const layer = findLayerById(layerId);
+      if (!layer || layer.locked || layer.visible === false) return;
+      setActiveLayer(layer.id);
+      const editBtn = textQuickMenu.querySelector('button[data-action="edit"]');
+      const duplicateBtn = textQuickMenu.querySelector('button[data-action="duplicate"]');
+      const deleteBtn = textQuickMenu.querySelector('button[data-action="delete"]');
+      if (editBtn) editBtn.style.display = layer.type === 'text' ? '' : 'none';
+      if (duplicateBtn) duplicateBtn.style.display = (layer.type === 'background' || layer.type === 'frame') ? 'none' : '';
+      if (deleteBtn) deleteBtn.style.display = (layer.type === 'background' || layer.type === 'frame') ? 'none' : '';
+      textQuickMenu.style.display = 'block';
+      updateCanvasFloatingControls();
+    }
+    function scheduleLongPress(layerId) {
+      clearTimeout(gesture.longPressTimer);
+      gesture.longPressTriggered = false;
+      if (!layerId) return;
+      const layer = findLayerById(layerId);
+      if (!layer || layer.locked || layer.visible === false) return;
+      gesture.longPressTimer = setTimeout(() => {
+        if (pointers.size !== 1 || gesture.moved || gesture.dragging) return;
+        gesture.longPressTriggered = true;
+        gesture.dragging = false;
+        openTextQuickMenu(layerId);
+      }, 700);
+    }
+    function clearLongPress() { clearTimeout(gesture.longPressTimer); }
+
+    function focusDirectTextEditor() {
+      try {
+        directTextInput.focus({ preventScroll: true });
+      } catch (e) {
+        try { directTextInput.focus(); } catch (e2) {}
+      }
+      try {
+        const len = directTextInput.value.length;
+        directTextInput.setSelectionRange(len, len);
+      } catch (e) {}
+    }
+    function syncLayerSelectionUI() {
+      try {
+        document.querySelectorAll('.layer-item').forEach(el => el.classList.remove('active-layer-highlight'));
+        const active = document.querySelector('.layer-item[data-layer-id="' + app.activeLayerId + '"]');
+        if (active) active.classList.add('active-layer-highlight');
+      } catch (e) {}
+    }
+    function getInteractiveLayersTopDown() {
+      return getContentLayers()
+        .slice()
+        .reverse()
+        .filter(layer => layer && layer.visible !== false && !layer.locked && (layer.type !== 'frame' || layer.image));
+    }
+    function pointInsideLayer(px, py, layer) {
+      if (!layer) return false;
+      const cx = layer.x || 0;
+      const cy = layer.y || 0;
+      const rotation = ((layer.rotation || 0) * Math.PI) / 180;
+      const cos = Math.cos(-rotation);
+      const sin = Math.sin(-rotation);
+      const dx = px - cx;
+      const dy = py - cy;
+      const lx = dx * cos - dy * sin;
+      const ly = dx * sin + dy * cos;
+      let w = 0, h = 0;
+      if (layer.type === 'text') {
+        const lines = String(layer.text || '').split('\n');
+        const longest = lines.reduce((m, s) => Math.max(m, String(s).length), 1);
+        const fs = Number(layer.fontSize || 86);
+        w = Math.max(80, longest * fs * 0.65);
+        h = Math.max(fs * 1.4, lines.length * fs * 1.2);
+      } else if (layer.type === 'frame') {
+        w = canvas.width;
+        h = canvas.height;
+      } else if (layer.type === 'logo' || layer.type === 'image') {
+        const iw = Number(layer.width || (layer.image && layer.image.width) || canvas.width || 200);
+        const ih = Number(layer.height || (layer.image && layer.image.height) || canvas.height || 200);
+        const sc = Number(layer.scale || 1);
+        w = iw * sc;
+        h = ih * sc;
+      }
+      return Math.abs(lx) <= w / 2 && Math.abs(ly) <= h / 2;
+    }
+    function pickLayerAtCanvasPoint(px, py) {
+      const preciseHitId = hitTest({ x: px, y: py });
+      if (preciseHitId) return findLayerById(preciseHitId);
+      const layers = getInteractiveLayersTopDown();
+      for (const layer of layers) {
+        if (pointInsideLayer(px, py, layer)) return layer;
+      }
+      return null;
+    }
+
+    function getActiveLayer() { return findLayerById(app.activeLayerId) || app.background; }
+    function isTransformable(layer) { return !!layer; }
+
+    function updateCanvasSize() {
+      const size = getCanvasSize();
+      canvas.width = size.width; canvas.height = size.height; sizeStatus.textContent = `المقاس الحالي: ${size.label}`;
+    }
+
+    function centerDefaultsForSize() {
+      const size = getCanvasSize();
+      app.background.x = size.width / 2; app.background.y = size.height / 2; app.background.scale = 1; app.background.rotation = 0;
+      app.textLayers.forEach((layer, index) => { layer.x = size.width / 2; layer.y = Math.round(size.height * 0.18) + (index * 90); });
+      app.logoLayers.forEach((layer, index) => { layer.x = size.width - 150; layer.y = 150 + (index * 100); });
+    }
+
+    function updateLayerListUI() {
+      const layers = getAllLayers();
+      layerList.innerHTML = '';
+      layers.forEach(layer => {
+        const item = document.createElement('div');
+        item.className = `layer-item ${layer.id === app.activeLayerId ? 'active' : ''}`;
+        const title = document.createElement('div');
+        const visibleLabel = layer.visible ? 'ظاهر' : 'مخفي';
+        const lockedLabel = layer.locked ? ' • مقفول' : '';
+        title.innerHTML = `<div class="layer-item-title">${layer.name}</div><div class="layer-item-sub">${layer.type} • ${visibleLabel}${lockedLabel}</div>`;
+        title.style.cursor = 'pointer';
+        title.onclick = () => setActiveLayer(layer.id);
+        const actions = document.createElement('div');
+        actions.className = 'layer-actions';
+        const canReorder = layer.type !== 'background';
+        actions.innerHTML = `
+          <button class="mini-btn" type="button">Select</button>
+          ${canReorder ? '<button class="mini-btn" type="button">Up</button><button class="mini-btn" type="button">Down</button>' : ''}
+          <button class="mini-btn" type="button">${layer.visible ? 'Hide' : 'Show'}</button>
+          <button class="mini-btn warn" type="button">${layer.locked ? 'Unlock' : 'Lock'}</button>
+          ${canReorder ? '<button class="mini-btn bad" type="button">Delete</button>' : ''}
+        `;
+        const buttons = actions.querySelectorAll('button');
+        let idx = 0;
+        buttons[idx++].onclick = () => setActiveLayer(layer.id);
+        if (canReorder) {
+          buttons[idx++].onclick = () => { setActiveLayer(layer.id); moveActiveLayer('up'); };
+          buttons[idx++].onclick = () => { setActiveLayer(layer.id); moveActiveLayer('down'); };
+        }
+        buttons[idx++].onclick = () => { layer.visible = !layer.visible; if (!layer.visible && app.activeLayerId === layer.id) setActiveLayer(layer.id); renderAndMaybeSave('تم تحديث الظهور ✨'); };
+        buttons[idx++].onclick = () => { layer.locked = !layer.locked; renderAndMaybeSave('تم تحديث القفل ✨'); };
+        if (canReorder && buttons[idx]) buttons[idx].onclick = () => deleteLayer(layer.id);
+        item.appendChild(title); item.appendChild(actions); layerList.appendChild(item);
+      });
+    }
+
+    function populatePalette(containerId, colors, target) {
+      const wrap = document.getElementById(containerId); wrap.innerHTML = '';
+      colors.forEach(color => {
+        const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'swatch'; sw.dataset.color = color; sw.style.background = color;
+        sw.onclick = () => {
+          if (target === 'text') textColorInput.value = color;
+          if (target === 'stroke') strokeColorInput.value = color;
+          syncTextEditorToLayer(); renderAndMaybeSave('تم تحديث اللون 🎨');
+        };
+        wrap.appendChild(sw);
+      });
+    }
+
+    function updatePaletteSelection() {
+      document.querySelectorAll('#textPalette .swatch').forEach(el => el.classList.toggle('active', (el.dataset.color || '') === normalizeColor(textColorInput.value, '#ffffff')));
+      document.querySelectorAll('#strokePalette .swatch').forEach(el => el.classList.toggle('active', (el.dataset.color || '') === normalizeColor(strokeColorInput.value, '#000000')));
+    }
+
+    function updateEditorsVisibility() {
+      const layer = getActiveLayer();
+      const isText = layer.type === 'text';
+      const isBg = layer.type === 'image';
+      const isDirectEditing = isText && app.directEditingLayerId === layer.id;
+      [textEditorWrap, textControlsWrap, textControlsWrap2, textPaletteWrap, textPresetWrap].forEach(el => el.style.display = isText ? 'block' : 'none');
+      quickTextEditorWrap.style.display = isDirectEditing ? 'block' : 'none';
+      directTextEditWrap.style.display = isDirectEditing ? 'block' : 'none';
+      quickColorWrap.style.display = isDirectEditing ? 'block' : 'none';
+      textStyleWrap.style.display = isDirectEditing ? 'block' : 'none';
+      bgFitWrap.style.display = isBg ? 'block' : 'none';
+    }
+
+    function syncEditorsFromLayer() {
+      const layer = getActiveLayer();
+      activeLayerText.textContent = `Layer نشطة: ${layer.name}`;
+      layerVisibleInput.checked = !!layer.visible;
+      layerLockedInput.checked = !!layer.locked;
+      if (isTransformable(layer)) {
+        layerXInput.disabled = false; layerYInput.disabled = false; layerScaleInput.disabled = false; layerRotateInput.disabled = false;
+        layerXInput.value = Math.round(layer.x || 0); layerYInput.value = Math.round(layer.y || 0); layerScaleInput.value = Number(layer.scale || 1).toFixed(2); layerRotateInput.value = Math.round(layer.rotation || 0);
+      } else {
+        layerXInput.disabled = true; layerYInput.disabled = true; layerScaleInput.disabled = true; layerRotateInput.disabled = true; layerXInput.value = 0; layerYInput.value = 0; layerScaleInput.value = 1; layerRotateInput.value = 0;
+      }
+      if (layer.type === 'text') {
+        textValueInput.value = layer.text || '';
+        quickTextValueInput.value = layer.text || '';
+        directTextInput.value = layer.text || '';
+        fontSizeInput.value = layer.fontSize || 86;
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => { try { quickTextValueInput.scrollIntoView({ block: 'nearest' }); } catch (e) {} });
+        }
+        fontFamilyInput.value = layer.fontFamily || 'Arial, sans-serif';
+        textColorInput.value = layer.color || '#ffffff';
+        strokeColorInput.value = layer.strokeColor || '#000000';
+        strokeWidthInput.value = layer.strokeWidth || 6;
+        textAlignInput.value = layer.align || 'center';
+      }
+      bgFitInput.value = app.background.fit || 'cover';
+      updateEditorsVisibility();
+      updatePaletteSelection();
+      updateLayerListUI();
+    }
+
+    function setActiveLayer(id, options = {}) {
+      const keepEditing = !!options.keepEditing;
+      if (!keepEditing && app.directEditingLayerId && app.directEditingLayerId !== id) app.directEditingLayerId = '';
+      app.activeLayerId = id;
+      syncEditorsFromLayer();
+      syncLayerSelectionUI();
+      render();
+    }
+
+    function setSize(sizeKey, reset = false) {
+      if (!sizes[sizeKey]) return;
+      app.sizeKey = sizeKey;
+      sizeChips.forEach(chip => chip.classList.toggle('active', chip.dataset.size === sizeKey));
+      if (reset) centerDefaultsForSize();
+      updateCanvasSize();
+      populateSavedFramesSelect();
+      applyLastSavedFrameForCurrentSize();
+      syncEditorsFromLayer();
+      renderAndMaybeSave('تم تحديث المقاس ✅');
+    }
+
+    function readFileAsImage(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = e => { const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = e.target.result; };
+        reader.onerror = reject; reader.readAsDataURL(file);
+      });
+    }
+    function imageToDataURL(img, type = 'image/png') { if (!img) return ''; const c = document.createElement('canvas'); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height; c.getContext('2d').drawImage(img,0,0); return c.toDataURL(type); }
+    function dataURLToImage(dataUrl) { return new Promise((resolve, reject) => { if (!dataUrl) return resolve(null); const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = dataUrl; }); }
+    function fileToDataURL(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve('');
+        const reader = new FileReader();
+        reader.onload = e => resolve(String(e.target.result || ''));
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+    function getFileBaseName(file) {
+      const name = String(file && file.name || '').trim();
+      return name.replace(/\.[^.]+$/, '').trim();
+    }
+    function getPathBaseName(path) {
+      const raw = String(path || '').split('/').pop() || '';
+      return raw.replace(/\.[^.]+$/, '').trim();
+    }
+    function normalizeFrameRecord(item, sizeKey) {
+      if (!item) return null;
+      const record = {
+        id: String(item.id || newId('frame')),
+        sizeKey: String(item.sizeKey || sizeKey || app.sizeKey),
+        name: String(item.name || item.title || 'Frame').trim() || 'Frame',
+        dataUrl: String(item.dataUrl || ''),
+        url: String(item.url || ''),
+        source: String(item.source || 'local'),
+        updatedAt: item.updatedAt || Date.now()
+      };
+      if (!record.dataUrl && !record.url) return null;
+      return record;
+    }
+    function mergeUniqueFrames(list) {
+      const out = [];
+      const seen = new Set();
+      for (const item of list) {
+        const record = normalizeFrameRecord(item, item && item.sizeKey || app.sizeKey);
+        if (!record) continue;
+        const key = String(record.id || '');
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(record);
+      }
+      return out;
+    }
+    function sortFrames(list) {
+      return [].concat(list || []).sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+    }
+    async function imageSourceToImage(item) {
+      if (!item) return null;
+      if (item.dataUrl) return dataURLToImage(item.dataUrl);
+      if (!item.url) return null;
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = item.url;
+      });
+    }
+    function openFramesDb() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(framesDbConfig.name, 1);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(framesDbConfig.store)) {
+            const store = db.createObjectStore(framesDbConfig.store, { keyPath: 'id' });
+            store.createIndex('sizeKey', 'sizeKey', { unique: false });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+    async function idbGetAllFrames() {
+      if (!('indexedDB' in window)) return [];
+      const db = await openFramesDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(framesDbConfig.store, 'readonly');
+        const store = tx.objectStore(framesDbConfig.store);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbPutFrame(item) {
+      if (!('indexedDB' in window)) return;
+      const db = await openFramesDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(framesDbConfig.store, 'readwrite');
+        tx.objectStore(framesDbConfig.store).put(item);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+    async function idbDeleteFrame(id) {
+      if (!('indexedDB' in window)) return;
+      const db = await openFramesDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(framesDbConfig.store, 'readwrite');
+        tx.objectStore(framesDbConfig.store).delete(id);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+    async function persistFramesToIndexedDb() {
+      try {
+        const all = []
+          .concat(app.savedFrames.portrait || [], app.savedFrames.square || [], app.savedFrames.landscape || [])
+          .filter(item => item && item.source !== 'team');
+        for (const item of all) await idbPutFrame(item);
+      } catch (error) {
+        console.warn('persistFramesToIndexedDb failed', error);
+      }
+    }
+
+    const quickColors = ['#ffffff', '#ffd84d', '#00e0ff', '#ff5c5c', '#22c55e', '#111111'];
+    function persistTextStyles() {
+      localStorage.setItem(storage.textStyles, JSON.stringify(app.savedTextStyles || []));
+    }
+    function loadTextStyles() {
+      try { app.savedTextStyles = JSON.parse(localStorage.getItem(storage.textStyles) || '[]') || []; } catch { app.savedTextStyles = []; }
+    }
+    function populateSavedTextStyles() {
+      savedTextStylesSelect.innerHTML = '';
+      if (!(app.savedTextStyles || []).length) {
+        savedTextStylesSelect.innerHTML = '<option value="">لا يوجد ستايل محفوظ</option>';
+        return;
+      }
+      app.savedTextStyles.forEach(item => {
+        const option = document.createElement('option');
+        option.value = item.id;
+        option.textContent = item.name;
+        savedTextStylesSelect.appendChild(option);
+      });
+    }
+    function renderQuickTextColors() {
+      quickTextColors.innerHTML = '';
+      quickColors.forEach(color => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'color-chip';
+        btn.style.background = color;
+        btn.title = color;
+        btn.addEventListener('click', () => {
+          const layer = getActiveLayer();
+          if (!layer || layer.type !== 'text') return;
+          layer.color = color;
+          textColorInput.value = color;
+          renderAndMaybeSave();
+        });
+        quickTextColors.appendChild(btn);
+      });
+    }
+    function saveActiveTextStyle() {
+      const layer = getActiveLayer();
+      if (!layer || layer.type !== 'text') return alert('اختر Text Layer أولاً.');
+      const name = (layer.text || 'Text Style').trim().slice(0, 30) || 'Text Style';
+      const item = {
+        id: newId('txtstyle'),
+        name: name,
+        fontSize: layer.fontSize || 86,
+        fontFamily: layer.fontFamily || 'Arial',
+        color: layer.color || '#ffffff',
+        strokeColor: layer.strokeColor || '#000000',
+        strokeWidth: layer.strokeWidth || 0,
+        align: layer.align || 'center'
+      };
+      app.savedTextStyles = [item].concat(app.savedTextStyles || []).slice(0, 30);
+      persistTextStyles();
+      populateSavedTextStyles();
+      savedTextStylesSelect.value = item.id;
+      statusText.textContent = 'تم حفظ ستايل النص ✅';
+    }
+    function applySelectedTextStyle() {
+      const layer = getActiveLayer();
+      if (!layer || layer.type !== 'text') return alert('اختر Text Layer أولاً.');
+      const item = (app.savedTextStyles || []).find(x => x.id === savedTextStylesSelect.value);
+      if (!item) return;
+      layer.fontSize = item.fontSize;
+      layer.fontFamily = item.fontFamily;
+      layer.color = item.color;
+      layer.strokeColor = item.strokeColor;
+      layer.strokeWidth = item.strokeWidth;
+      layer.align = item.align;
+      syncEditorsFromLayer();
+      renderAndMaybeSave('تم تفعيل ستايل النص ✅');
+    }
+
+    function wrapText(text, maxWidth) {
+      const words = String(text || '').split(/\s+/).filter(Boolean);
+      const lines = []; let current = '';
+      for (const word of words) {
+        const test = current ? `${current} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && current) { lines.push(current); current = word; } else { current = test; }
+      }
+      if (current) lines.push(current);
+      return lines.length ? lines : [''];
+    }
+
+    function updateLayerBox(layerId, box) { app.layerBoxes[layerId] = box; }
+    function drawSelectionBox(box) {
+      if (!box) return;
+      ctx.save(); ctx.translate(box.x, box.y); ctx.rotate(radians(box.rotation || 0)); ctx.setLineDash([18, 10]); ctx.lineWidth = 4; ctx.strokeStyle = '#ffd84d'; ctx.strokeRect(-box.width/2, -box.height/2, box.width, box.height); ctx.fillStyle = '#ffd84d';
+      const handleSize = 12; [[-box.width/2, -box.height/2], [box.width/2, -box.height/2], [-box.width/2, box.height/2], [box.width/2, box.height/2]].forEach(([x,y]) => ctx.fillRect(x-handleSize/2, y-handleSize/2, handleSize, handleSize));
+      ctx.restore();
+    }
+
+    function drawImageLayer(layer) {
+      if (!layer.visible || !layer.image) { updateLayerBox(layer.id, null); return; }
+      const img = layer.image; const size = getCanvasSize();
+      let drawW, drawH;
+      if (layer.type === 'image') {
+        const baseScale = (layer.fit || 'cover') === 'contain' ? Math.min(size.width / img.width, size.height / img.height) : Math.max(size.width / img.width, size.height / img.height);
+        drawW = img.width * baseScale * layer.scale; drawH = img.height * baseScale * layer.scale;
+      } else {
+        const baseScale = (layer.baseMax || 170) / Math.max(img.width, img.height); drawW = img.width * baseScale * layer.scale; drawH = img.height * baseScale * layer.scale;
+      }
+      ctx.save(); ctx.translate(layer.x, layer.y); ctx.rotate(radians(layer.rotation)); ctx.drawImage(img, -drawW/2, -drawH/2, drawW, drawH); ctx.restore();
+      updateLayerBox(layer.id, { x: layer.x, y: layer.y, width: drawW, height: drawH, rotation: layer.rotation });
+    }
+
+    function drawTextLayer(layer) {
+      if (!layer.visible || !String(layer.text || '').trim()) { updateLayerBox(layer.id, null); return; }
+      const size = getCanvasSize(); const fontSize = Math.max(12, layer.fontSize * layer.scale);
+      ctx.save(); ctx.translate(layer.x, layer.y); ctx.rotate(radians(layer.rotation)); ctx.textBaseline = 'middle'; ctx.font = `bold ${fontSize}px ${layer.fontFamily}`; ctx.fillStyle = layer.color; ctx.strokeStyle = layer.strokeColor; ctx.lineWidth = layer.strokeWidth;
+      const maxWidth = size.width * 0.84; const lines = wrapText(layer.text, maxWidth); const lineHeight = fontSize * 1.12;
+      let textAlign = 'center'; let anchorX = 0;
+      if (layer.align === 'left') { textAlign = 'left'; anchorX = -maxWidth / 2; }
+      if (layer.align === 'right') { textAlign = 'right'; anchorX = maxWidth / 2; }
+      ctx.textAlign = textAlign;
+      lines.forEach((line, index) => { const y = (index - ((lines.length - 1) / 2)) * lineHeight; if (layer.strokeWidth > 0) ctx.strokeText(line, anchorX, y); ctx.fillText(line, anchorX, y); });
+      const maxMeasured = Math.max(...lines.map(line => ctx.measureText(line).width), 1); const boxWidth = Math.min(maxWidth, maxMeasured); const boxHeight = Math.max(lineHeight, lines.length * lineHeight);
+      ctx.restore(); updateLayerBox(layer.id, { x:layer.x, y:layer.y, width:boxWidth, height:boxHeight, rotation:layer.rotation });
+    }
+
+    function drawFrame() {
+      if (!app.frame.visible || !app.frame.image) { updateLayerBox(app.frame.id, null); return; }
+      ctx.drawImage(app.frame.image, 0, 0, canvas.width, canvas.height);
+      updateLayerBox(app.frame.id, { x: canvas.width / 2, y: canvas.height / 2, width: canvas.width, height: canvas.height, rotation: 0 });
+    }
+    function drawSafeGuides() { if (!showGuidesInput.checked) return; ctx.save(); ctx.strokeStyle = 'rgba(255,216,77,.55)'; ctx.lineWidth = 3; ctx.setLineDash([14,10]); const padX = Math.round(canvas.width * 0.06); const padY = Math.round(canvas.height * 0.06); ctx.strokeRect(padX, padY, canvas.width - (padX * 2), canvas.height - (padY * 2)); ctx.restore(); }
+
+    function render(options = {}) {
+      const settings = { includeEditorOverlay: true, includeGuides: showGuidesInput.checked, ...options };
+      ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height); app.layerBoxes = {};
+      getContentLayers().forEach(layer => {
+        if (layer.type === 'background') drawImageLayer(layer);
+        else if (layer.type === 'text') drawTextLayer(layer);
+        else if (layer.type === 'frame') drawFrame();
+        else drawImageLayer(layer);
+      });
+      if (settings.includeGuides) drawSafeGuides();
+      const active = getActiveLayer();
+      if (settings.includeEditorOverlay && active.visible && isTransformable(active) && !active.locked) drawSelectionBox(app.layerBoxes[active.id]);
+      updateCanvasFloatingControls();
+    }
+
+    function previewCleanExport() {
+      render({ includeEditorOverlay: false, includeGuides: false });
+      statusText.textContent = 'معاينة التصدير النظيف شغالة ✅';
+      clearTimeout(app.previewTimer); app.previewTimer = setTimeout(() => { render(); statusText.textContent = 'رجعنا لوضع التحرير العادي ✨'; }, 1400);
+    }
+
+    function syncTextEditorToLayer() {
+      const layer = getActiveLayer();
+      if (layer.type !== 'text') return;
+      layer.text = textValueInput.value;
+      quickTextValueInput.value = layer.text;
+      directTextInput.value = layer.text;
+      layer.fontSize = parseInt(fontSizeInput.value || '86', 10);
+      layer.fontFamily = fontFamilyInput.value || 'Arial, sans-serif';
+      layer.color = normalizeColor(textColorInput.value, '#ffffff'); textColorInput.value = layer.color;
+      layer.strokeColor = normalizeColor(strokeColorInput.value, '#000000'); strokeColorInput.value = layer.strokeColor;
+      layer.strokeWidth = parseInt(strokeWidthInput.value || '6', 10);
+      layer.align = textAlignInput.value || 'center';
+      updatePaletteSelection();
+    }
+
+    function applyLayerInputs() {
+      const layer = getActiveLayer();
+      layer.visible = layerVisibleInput.checked; layer.locked = layerLockedInput.checked;
+      if (isTransformable(layer)) {
+        layer.x = parseFloat(layerXInput.value || '0'); layer.y = parseFloat(layerYInput.value || '0'); layer.scale = clamp(parseFloat(layerScaleInput.value || '1'), 0.05, 10); layer.rotation = parseFloat(layerRotateInput.value || '0');
+      }
+      if (layer.type === 'image') app.background.fit = bgFitInput.value || 'cover';
+      renderAndMaybeSave('تم تحديث الـ Layer ✅');
+    }
+
+    function applyTextPreset(name) {
+      const layer = getActiveLayer(); if (layer.type !== 'text') return;
+      const preset = textPresets[name]; if (!preset) return;
+      Object.assign(layer, preset); syncEditorsFromLayer(); renderAndMaybeSave('تم تطبيق ستايل النص ✨');
+    }
+
+    function addTextLayer(text = 'عنوان جديد') {
+      const layer = createTextLayer(text); app.textLayers.push(layer); registerContentLayer(layer); setActiveLayer(layer.id); renderAndMaybeSave('تمت إضافة Text Layer ✅');
+    }
+
+    function addLogoLayer(img, name = 'لوجو') {
+      if (!img) { alert('ارفع لوجو أو اختر واحد من المكتبة.'); return; }
+      const layer = createLogoLayer(img, name); app.logoLayers.push(layer); registerContentLayer(layer); setActiveLayer(layer.id); renderAndMaybeSave('تمت إضافة لوجو Layer ✅');
+    }
+
+    function duplicateLayer() {
+      const layer = getActiveLayer();
+      if (layer.type === 'background' || layer.type === 'frame') return;
+      const copy = cloneData(layer); copy.id = newId(layer.type); copy.name = `${layer.name} Copy`; copy.x += 40; copy.y += 40;
+      if (layer.type === 'logo') copy.image = layer.image;
+      if (layer.type === 'text') app.textLayers.push(copy); else app.logoLayers.push(copy);
+      registerContentLayer(copy, layer.id);
+      setActiveLayer(copy.id); renderAndMaybeSave('تم تكرار الـ Layer ✨');
+    }
+
+    function deleteLayer(id = app.activeLayerId) {
+      const layer = findLayerById(id); if (!layer || layer.type === 'background' || layer.type === 'frame') return;
+      app.textLayers = app.textLayers.filter(item => item.id !== id);
+      app.logoLayers = app.logoLayers.filter(item => item.id !== id);
+      removeContentLayerId(id);
+      setActiveLayer(app.background.id); renderAndMaybeSave('تم حذف الـ Layer 🗑');
+    }
+
+    function moveActiveLayer(direction) {
+      const layer = getActiveLayer(); if (!layer || layer.type === 'background') return;
+      ensureContentOrder();
+      const movingIndex = app.contentOrder.indexOf(layer.id);
+      if (movingIndex < 0) return;
+      const newIndex = direction === 'up' ? Math.min(app.contentOrder.length - 1, movingIndex + 1) : Math.max(0, movingIndex - 1);
+      if (movingIndex === newIndex) return;
+      const item = app.contentOrder.splice(movingIndex, 1)[0];
+      app.contentOrder.splice(newIndex, 0, item);
+      syncEditorsFromLayer(); renderAndMaybeSave(direction === 'up' ? 'تم تقديم الـ Layer ⬆️' : 'تم إرسال الـ Layer للخلف ⬇️');
+    }
+
+    function resetLayer() {
+      const layer = getActiveLayer(); if (!isTransformable(layer)) return;
+      const size = getCanvasSize(); layer.scale = 1; layer.rotation = 0;
+      if (layer.type === 'image') { layer.x = size.width / 2; layer.y = size.height / 2; }
+      if (layer.type === 'text') { layer.x = size.width / 2; layer.y = Math.round(size.height * 0.18); }
+      if (layer.type === 'logo') { layer.x = size.width - 150; layer.y = 150; }
+      syncEditorsFromLayer(); renderAndMaybeSave('تم Reset للـ Layer ✨');
+    }
+
+    function centerLayer() { const layer = getActiveLayer(); if (!isTransformable(layer)) return; const size = getCanvasSize(); layer.x = size.width/2; layer.y = size.height/2; syncEditorsFromLayer(); renderAndMaybeSave('تم توسيط الـ Layer ✨'); }
+    function nudge(dx, dy) { const layer = getActiveLayer(); if (!isTransformable(layer) || layer.locked) return; layer.x += dx; layer.y += dy; syncEditorsFromLayer(); renderAndMaybeSave(); }
+
+    function getPointerPoint(event) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return { x: (event.clientX - rect.left) * scaleX, y: (event.clientY - rect.top) * scaleY };
+    }
+    function rotatePointToLocal(point, box) { const dx = point.x - box.x; const dy = point.y - box.y; const angle = -radians(box.rotation || 0); return { x:(dx * Math.cos(angle)) - (dy * Math.sin(angle)), y:(dx * Math.sin(angle)) + (dy * Math.cos(angle)) }; }
+    function pointInsideBox(point, box) { if (!box) return false; const local = rotatePointToLocal(point, box); return Math.abs(local.x) <= box.width/2 && Math.abs(local.y) <= box.height/2; }
+    function hitTest(point) {
+      const order = [...getContentLayers()].reverse();
+      for (const layer of order) { if (!layer.visible || layer.locked) continue; if (pointInsideBox(point, app.layerBoxes[layer.id])) return layer.id; }
+      return null;
+    }
+    function getDistance(a,b) { const dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx*dx + dy*dy); }
+    function getAngle(a,b) { return Math.atan2(b.y - a.y, b.x - a.x); }
+    function showGesture(text) { gesturePill.textContent = text; clearTimeout(gesture.hintTimer); gesture.hintTimer = setTimeout(() => gesturePill.textContent = 'Drag • Pinch Zoom • Rotate', 1300); }
+
+    function pointerDown(event) {
+      const point = getPointerPoint(event);
+      canvas.setPointerCapture(event.pointerId);
+      pointers.set(event.pointerId, point);
+      if (pointers.size === 1) {
+        const hitLayerId = hitTest(point);
+        const wasAlreadySelected = !!hitLayerId && app.activeLayerId === hitLayerId;
+        gesture.dragging = false;
+        gesture.moved = false;
+        gesture.downLayerId = hitLayerId || '';
+        gesture.dragCandidateId = '';
+        if (hitLayerId) {
+          setActiveLayer(hitLayerId);
+          blockFloatingEditButton(350);
+          const layer = getActiveLayer();
+          if (layer && layer.type === 'text') {
+            hideTextQuickMenu();
+          } else {
+            hideFloatingEditButton();
+            hideTextQuickMenu();
+          }
+          if (isTransformable(layer) && !layer.locked && layer.visible && wasAlreadySelected) {
+            gesture.startX = point.x;
+            gesture.startY = point.y;
+            gesture.startLayerX = layer.x;
+            gesture.startLayerY = layer.y;
+            gesture.dragCandidateId = hitLayerId;
+          }
+          if (layer && wasAlreadySelected) {
+            scheduleLongPress(hitLayerId);
+          } else {
+            clearLongPress();
+          }
+        } else {
+          hideFloatingEditButton();
+          hideTextQuickMenu();
+          clearLongPress();
+        }
+      }
+      if (pointers.size === 2) {
+        clearLongPress();
+        hideTextQuickMenu();
+        const layer = getActiveLayer();
+        if (!isTransformable(layer) || layer.locked || !layer.visible) return;
+        const points = Array.from(pointers.values());
+        gesture.dragging = false;
+        gesture.pinchStartDistance = getDistance(points[0], points[1]) || 1;
+        gesture.pinchStartAngle = getAngle(points[0], points[1]);
+        gesture.pinchStartScale = layer.scale;
+        gesture.pinchStartRotation = layer.rotation;
+        showGesture('Zoom + Rotate شغالين ✅');
+      }
+    }
+    function pointerMove(event) {
+      if (!pointers.has(event.pointerId)) return;
+      const point = getPointerPoint(event);
+      pointers.set(event.pointerId, point);
+      const layer = getActiveLayer();
+      if (!isTransformable(layer) || layer.locked || !layer.visible) return;
+      if (pointers.size === 1) {
+        if (!gesture.dragCandidateId || gesture.dragCandidateId !== layer.id) return;
+        const dx = point.x - gesture.startX;
+        const dy = point.y - gesture.startY;
+        if (!gesture.dragging && Math.hypot(dx, dy) > 8) {
+          gesture.dragging = true;
+          gesture.moved = true;
+          clearLongPress();
+          hideTextQuickMenu();
+          showGesture('اسحب الـ Layer بالإصبع ✨');
+        }
+        if (gesture.dragging) {
+          layer.x = gesture.startLayerX + dx;
+          layer.y = gesture.startLayerY + dy;
+          syncEditorsFromLayer();
+          render();
+        }
+      }
+      if (pointers.size === 2) { const points = Array.from(pointers.values()); const dist = getDistance(points[0], points[1]) || 1; const angle = getAngle(points[0], points[1]); layer.scale = clamp(gesture.pinchStartScale * (dist / gesture.pinchStartDistance), 0.05, 10); layer.rotation = gesture.pinchStartRotation + degrees(angle - gesture.pinchStartAngle); syncEditorsFromLayer(); render(); }
+    }
+    function pointerUp(event) {
+      clearLongPress();
+      pointers.delete(event.pointerId);
+      if (pointers.size === 0) {
+        const isTap = !gesture.dragging && !gesture.moved && !gesture.longPressTriggered;
+        const tappedLayerId = gesture.downLayerId || '';
+        const now = Date.now();
+        if (isTap && tappedLayerId) {
+          const tappedLayer = findLayerById(tappedLayerId);
+          if (tappedLayer) {
+            setActiveLayer(tappedLayer.id);
+            if (tappedLayer.type === 'text' && gesture.lastTapLayerId === tappedLayer.id && (now - gesture.lastTapAt) < 320) {
+              gesture.lastTapAt = 0;
+              gesture.lastTapLayerId = '';
+              gesture.suppressClickUntil = now + 450;
+              openDirectTextEditing(tappedLayer.id);
+            } else {
+              gesture.lastTapAt = now;
+              gesture.lastTapLayerId = tappedLayer.id;
+              if (tappedLayer.type === 'text') blockFloatingEditButton(350);
+            }
+          }
+        } else {
+          gesture.lastTapAt = 0;
+          gesture.lastTapLayerId = '';
+        }
+        gesture.dragging = false;
+        gesture.longPressTriggered = false;
+        gesture.downLayerId = '';
+        gesture.dragCandidateId = '';
+        queueAutosave();
+      }
+      if (pointers.size === 1) {
+        const layer = getActiveLayer();
+        if (!isTransformable(layer) || layer.locked || !layer.visible) return;
+        const point = Array.from(pointers.values())[0];
+        gesture.dragging = false;
+        gesture.startX = point.x;
+        gesture.startY = point.y;
+        gesture.startLayerX = layer.x;
+        gesture.startLayerY = layer.y;
+        gesture.dragCandidateId = layer.id;
+      }
+    }
+
+    function persistFrames() {
+      try {
+        localStorage.setItem(storage.frames, JSON.stringify({
+          portrait: (app.savedFrames.portrait || []).filter(item => item.source !== 'team').map(item => ({
+            id: item.id,
+            sizeKey: item.sizeKey || 'portrait',
+            name: item.name,
+            source: item.source || 'local',
+            updatedAt: item.updatedAt || Date.now()
+          })),
+          square: (app.savedFrames.square || []).filter(item => item.source !== 'team').map(item => ({
+            id: item.id,
+            sizeKey: item.sizeKey || 'square',
+            name: item.name,
+            source: item.source || 'local',
+            updatedAt: item.updatedAt || Date.now()
+          })),
+          landscape: (app.savedFrames.landscape || []).filter(item => item.source !== 'team').map(item => ({
+            id: item.id,
+            sizeKey: item.sizeKey || 'landscape',
+            name: item.name,
+            source: item.source || 'local',
+            updatedAt: item.updatedAt || Date.now()
+          }))
+        }));
+      } catch (error) {
+        console.warn('localStorage frames metadata skipped', error);
+      }
+      persistFramesToIndexedDb();
+    }
+    async function loadFrames() {
+      app.savedFrames = { portrait: [], square: [], landscape: [] };
+      try {
+        const dbFrames = await idbGetAllFrames();
+        for (const sizeKey of ['portrait', 'square', 'landscape']) {
+          app.savedFrames[sizeKey] = sortFrames(mergeUniqueFrames(dbFrames.filter(item => item.sizeKey === sizeKey)));
+        }
+      } catch (error) {
+        console.warn('IndexedDB frames load failed', error);
+      }
+      try {
+        const raw = JSON.parse(localStorage.getItem(storage.frames) || 'null');
+        if (raw) {
+          for (const sizeKey of ['portrait', 'square', 'landscape']) {
+            const merged = mergeUniqueFrames([].concat(app.savedFrames[sizeKey] || [], raw[sizeKey] || []));
+            app.savedFrames[sizeKey] = sortFrames(merged);
+          }
+        }
+      } catch {}
+    }
+    function populateSavedFramesSelect() {
+      const list = sortFrames(app.savedFrames[app.sizeKey] || []);
+      savedFramesSelect.innerHTML = '';
+      if (!list.length) { savedFramesSelect.innerHTML = '<option value="">لا يوجد فريم محفوظ</option>'; return; }
+      list.forEach(item => {
+        const option = document.createElement('option');
+        option.value = item.id;
+        option.textContent = item.source === 'team' ? `👥 ${item.name}` : item.name;
+        savedFramesSelect.appendChild(option);
+      });
+    }
+    async function applyFrameById(frameId) {
+      if (!frameId) return;
+      const item = (app.savedFrames[app.sizeKey] || []).find(f => f.id === frameId);
+      if (!item) return;
+      app.frame.image = await imageSourceToImage(item);
+      app.frame.frameId = item.id;
+      localStorage.setItem(storage.lastFrame, JSON.stringify({ ...JSON.parse(localStorage.getItem(storage.lastFrame) || '{}'), [app.sizeKey]: item.id }));
+      renderAndMaybeSave('تم تفعيل الفريم ✅');
+    }
+    function applyLastSavedFrameForCurrentSize() {
+      try { const map = JSON.parse(localStorage.getItem(storage.lastFrame) || '{}'); if (map[app.sizeKey]) applyFrameById(map[app.sizeKey]); } catch {}
+    }
+    async function saveFrameToLibrary() {
+      if (!app.tempFrameImage || !app.tempFrameDataUrl) return alert('ارفع الفريم الأول.');
+      const frameName = frameNameInput.value.trim() || app.tempFrameSourceName || `Frame ${new Date().toLocaleTimeString('ar-EG')}`;
+      const item = normalizeFrameRecord({
+        id:newId('frame'),
+        sizeKey: app.sizeKey,
+        name: frameName,
+        dataUrl: app.tempFrameDataUrl,
+        source: 'local',
+        updatedAt: Date.now()
+      }, app.sizeKey);
+      const list = app.savedFrames[app.sizeKey] || [];
+      app.savedFrames[app.sizeKey] = sortFrames(mergeUniqueFrames([item].concat(list)));
+      try { await idbPutFrame(item); } catch (error) { console.warn('idbPutFrame failed', error); }
+      persistFrames();
+      populateSavedFramesSelect();
+      savedFramesSelect.value = item.id;
+      await applyFrameById(item.id);
+      frameNameInput.value = '';
+      frameInput.value = '';
+      statusText.textContent = `تم حفظ الفريم ✅ الإجمالي: ${(app.savedFrames[app.sizeKey] || []).length}`;
+    }
+    async function importFramesFromFolder(fileList) {
+      const files = Array.from(fileList || []).filter(file => String(file.type || '').indexOf('image/') === 0);
+      if (!files.length) {
+        alert('اختر فولدر فيه صور فريمات.');
+        return;
+      }
+      statusText.textContent = 'جاري استيراد فريمات الفولدر...';
+      const imported = [];
+      for (const file of files) {
+        const dataUrl = await fileToDataURL(file);
+        const path = String(file.webkitRelativePath || file.name || '');
+        const lower = path.toLowerCase();
+        let sizeKey = app.sizeKey;
+        if (lower.indexOf('/portrait/') !== -1 || lower.indexOf('portrait') !== -1) sizeKey = 'portrait';
+        else if (lower.indexOf('/square/') !== -1 || lower.indexOf('square') !== -1) sizeKey = 'square';
+        else if (lower.indexOf('/landscape/') !== -1 || lower.indexOf('landscape') !== -1) sizeKey = 'landscape';
+        const item = normalizeFrameRecord({
+          id: newId('frame'),
+          sizeKey: sizeKey,
+          name: getPathBaseName(path) || getFileBaseName(file) || 'Frame',
+          dataUrl: dataUrl,
+          source: 'local',
+          updatedAt: Date.now()
+        }, sizeKey);
+        imported.push(item);
+        try { await idbPutFrame(item); } catch (error) { console.warn('idbPutFrame folder import failed', error); }
+      }
+      for (const sizeKey of ['portrait', 'square', 'landscape']) {
+        const merged = mergeUniqueFrames([].concat(app.savedFrames[sizeKey] || [], imported.filter(item => item && item.sizeKey === sizeKey)));
+        app.savedFrames[sizeKey] = sortFrames(merged);
+      }
+      persistFrames();
+      populateSavedFramesSelect();
+      statusText.textContent = `تم استيراد ${imported.length} فريم من الفولدر وحفظهم ✅`;
+      queueAutosave();
+    }
+    async function loadTeamFramesManifest(showStatus) {
+      try {
+        const response = await fetch(teamFramesManifestUrl + '?v=' + Date.now(), { cache: 'no-store' });
+        if (!response.ok) throw new Error('no-manifest');
+        const payload = await response.json();
+        const incoming = Array.isArray(payload.frames) ? payload.frames : [];
+        if (!incoming.length) {
+          if (showStatus) statusText.textContent = 'لا توجد فريمات داخل ملف التيم حالياً.';
+          return;
+        }
+        for (const sizeKey of ['portrait', 'square', 'landscape']) {
+          const localOnly = (app.savedFrames[sizeKey] || []).filter(item => item.source !== 'team');
+          const teamOnly = incoming
+            .filter(item => (item.sizeKey || sizeKey) === sizeKey)
+            .map(item => normalizeFrameRecord({ id: item.id || newId('teamframe'), sizeKey: sizeKey, name: item.name, url: item.url, source: 'team', updatedAt: item.updatedAt || Date.now() }, sizeKey))
+            .filter(Boolean);
+          app.savedFrames[sizeKey] = sortFrames(mergeUniqueFrames([].concat(teamOnly, localOnly)));
+        }
+        app.teamFramesLoaded = true;
+        populateSavedFramesSelect();
+        if (showStatus) statusText.textContent = 'تم تحديث فريمات التيم ✅';
+      } catch (error) {
+        if (showStatus) statusText.textContent = 'ملف فريمات التيم غير موجود حالياً.';
+      }
+    }
+    async function deleteSelectedFrame() {
+      const frameId = savedFramesSelect.value;
+      if (!frameId) return;
+      const target = (app.savedFrames[app.sizeKey] || []).find(item => item.id === frameId);
+      if (target && target.source === 'team') {
+        alert('فريمات التيم تُحذف من ملف الفريق وليس من هنا.');
+        return;
+      }
+      app.savedFrames[app.sizeKey] = (app.savedFrames[app.sizeKey] || []).filter(item => item.id !== frameId);
+      persistFrames();
+      try { await idbDeleteFrame(frameId); } catch {}
+      populateSavedFramesSelect();
+      if (app.frame.frameId === frameId) { app.frame.image = null; app.frame.frameId = ''; render(); }
+      queueAutosave();
+    }
+
+    function persistLogos() { localStorage.setItem(storage.logos, JSON.stringify(app.savedLogos)); }
+    function loadLogos() { try { app.savedLogos = JSON.parse(localStorage.getItem(storage.logos) || '[]') || []; } catch { app.savedLogos = []; } }
+    function populateSavedLogosSelect() {
+      savedLogosSelect.innerHTML = '';
+      if (!app.savedLogos.length) { savedLogosSelect.innerHTML = '<option value="">لا يوجد لوجوهات محفوظة</option>'; return; }
+      app.savedLogos.forEach(item => { const option = document.createElement('option'); option.value = item.id; option.textContent = item.name; savedLogosSelect.appendChild(option); });
+    }
+    async function saveLogoToLibrary() {
+      if (!app.tempLogoImage || !app.tempLogoDataUrl) return alert('ارفع لوجو الأول.');
+      const logoName = logoNameInput.value.trim() || app.tempLogoSourceName || `Logo ${new Date().toLocaleTimeString('ar-EG')}`;
+      const item = { id:newId('liblogo'), name: logoName, dataUrl: app.tempLogoDataUrl };
+      app.savedLogos.unshift(item);
+      app.savedLogos = app.savedLogos.slice(0, 50);
+      persistLogos();
+      populateSavedLogosSelect();
+      savedLogosSelect.value = item.id;
+      statusText.textContent = 'تم حفظ اللوجو بالمكتبة ✅';
+      queueAutosave();
+    }
+    async function applySavedLogoAsLayer() {
+      const logoId = savedLogosSelect.value; if (!logoId) return;
+      const item = app.savedLogos.find(l => l.id === logoId); if (!item) return; const img = await dataURLToImage(item.dataUrl); addLogoLayer(img, item.name);
+    }
+    function deleteSavedLogo() {
+      const logoId = savedLogosSelect.value; if (!logoId) return; app.savedLogos = app.savedLogos.filter(item => item.id !== logoId); persistLogos(); populateSavedLogosSelect(); queueAutosave(); render();
+    }
+
+    function exportFramesLibrary() {
+      const payload = {
+        app: 'football-canva-mobile-v5',
+        exportedAt: new Date().toISOString(),
+        sizeKey: app.sizeKey,
+        frames: (app.savedFrames[app.sizeKey] || []).map(item => ({
+          id: item.id,
+          sizeKey: item.sizeKey || app.sizeKey,
+          name: item.name,
+          dataUrl: item.dataUrl || '',
+          url: item.url || '',
+          source: item.source || 'local',
+          updatedAt: item.updatedAt || Date.now()
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `frames-${app.sizeKey}.json`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1200);
+      statusText.textContent = 'تم تصدير الفريمات للتيم ✅';
+    }
+
+    async function importFramesLibrary(file) {
+      if (!file) return;
+      try {
+        const raw = await file.text();
+        const data = JSON.parse(raw);
+        const incoming = Array.isArray(data.frames) ? data.frames : [];
+        const valid = incoming
+          .map(item => normalizeFrameRecord({
+            id: item.id || newId('frame'),
+            sizeKey: item.sizeKey || app.sizeKey,
+            name: item.name,
+            dataUrl: item.dataUrl,
+            url: item.url,
+            source: item.source || 'local',
+            updatedAt: item.updatedAt || Date.now()
+          }, item.sizeKey || app.sizeKey))
+          .filter(Boolean);
+        if (!valid.length) {
+          alert('الملف لا يحتوي على فريمات صالحة.');
+          return;
+        }
+        for (const sizeKey of ['portrait', 'square', 'landscape']) {
+          const merged = mergeUniqueFrames([].concat(app.savedFrames[sizeKey] || [], valid.filter(item => item.sizeKey === sizeKey)));
+          app.savedFrames[sizeKey] = sortFrames(merged);
+        }
+        persistFrames();
+        populateSavedFramesSelect();
+        statusText.textContent = `تم استيراد ${valid.length} فريم ✅`;
+        queueAutosave();
+      } catch (error) {
+        alert('تعذر استيراد ملف الفريمات.');
+      } finally {
+        importFramesInput.value = '';
+      }
+    }
+
+    function applyTemplate(name) {
+      app.textLayers = [];
+      app.contentOrder = [];
+      const size = getCanvasSize();
+      if (name === 'breaking') {
+        const t1 = createTextLayer('عاجل'); Object.assign(t1, textPresets.breaking, { y: Math.round(size.height * 0.14), fontSize: 110 });
+        const t2 = createTextLayer('اكتب عنوان الخبر هنا'); Object.assign(t2, textPresets.breaking, { y: Math.round(size.height * 0.78), fontSize: 82 });
+        app.textLayers.push(t1, t2);
+      }
+      if (name === 'result') {
+        const t1 = createTextLayer('3 - 1'); Object.assign(t1, textPresets.result, { y: Math.round(size.height * 0.50), fontSize: 150 });
+        const t2 = createTextLayer('اسم الفريق الأول ضد الفريق الثاني'); Object.assign(t2, textPresets.breaking, { y: Math.round(size.height * 0.82), fontSize: 64 });
+        app.textLayers.push(t1, t2);
+      }
+      if (name === 'lineup') {
+        const t1 = createTextLayer('التشكيل الرسمي'); Object.assign(t1, textPresets.lineup, { y: Math.round(size.height * 0.12), fontSize: 90 });
+        const t2 = createTextLayer('حارس المرمى'); Object.assign(t2, textPresets.lineup, { y: Math.round(size.height * 0.42), fontSize: 58 });
+        const t3 = createTextLayer('خط الدفاع'); Object.assign(t3, textPresets.lineup, { y: Math.round(size.height * 0.54), fontSize: 58 });
+        const t4 = createTextLayer('خط الوسط والهجوم'); Object.assign(t4, textPresets.lineup, { y: Math.round(size.height * 0.66), fontSize: 58 });
+        app.textLayers.push(t1, t2, t3, t4);
+      }
+      if (name === 'transfer') {
+        const t1 = createTextLayer('تم التعاقد رسميًا'); Object.assign(t1, textPresets.transfer, { y: Math.round(size.height * 0.16), fontSize: 98 });
+        const t2 = createTextLayer('اسم اللاعب'); Object.assign(t2, textPresets.breaking, { y: Math.round(size.height * 0.74), fontSize: 84 });
+        const t3 = createTextLayer('مدة العقد / التفاصيل'); Object.assign(t3, textPresets.lineup, { y: Math.round(size.height * 0.84), fontSize: 54 });
+        app.textLayers.push(t1, t2, t3);
+      }
+      rebuildContentOrderFromArrays();
+      setActiveLayer(app.textLayers[0]?.id || app.background.id);
+      renderAndMaybeSave('تم تطبيق القالب ✨');
+    }
+
+    function serializeProject() {
+      return {
+        sizeKey: app.sizeKey,
+        activeLayerId: app.activeLayerId,
+        projectSavedAt: new Date().toLocaleString('ar-EG'),
+        background: { ...cloneData(app.background), image: app.background.image ? imageToDataURL(app.background.image) : '' },
+        textLayers: app.textLayers.map(layer => cloneData(layer)),
+        logoLayers: app.logoLayers.map(layer => ({ ...cloneData(layer), image: layer.image ? imageToDataURL(layer.image) : '' })),
+        contentOrder: Array.isArray(app.contentOrder) ? [...app.contentOrder] : [],
+        frame: { ...cloneData(app.frame), image: app.frame.image ? imageToDataURL(app.frame.image) : '' },
+        savedFrames: {
+          portrait: (app.savedFrames.portrait || []).map(item => ({ id: item.id, sizeKey: item.sizeKey || 'portrait', name: item.name, source: item.source || 'local', updatedAt: item.updatedAt || Date.now() })),
+          square: (app.savedFrames.square || []).map(item => ({ id: item.id, sizeKey: item.sizeKey || 'square', name: item.name, source: item.source || 'local', updatedAt: item.updatedAt || Date.now() })),
+          landscape: (app.savedFrames.landscape || []).map(item => ({ id: item.id, sizeKey: item.sizeKey || 'landscape', name: item.name, source: item.source || 'local', updatedAt: item.updatedAt || Date.now() }))
+        },
+        savedLogos: app.savedLogos
+      };
+    }
+
+    function queueAutosave() {
+      clearTimeout(app.autosaveTimer);
+      app.autosaveTimer = setTimeout(() => saveProject(true), 450);
+    }
+
+    async function saveProject(silent = false) {
+      const project = serializeProject();
+      localStorage.setItem(storage.project, JSON.stringify(project));
+      app.projectSavedAt = project.projectSavedAt; projectText.textContent = `Autosave: آخر حفظ ${app.projectSavedAt}`;
+      if (!silent) statusText.textContent = 'تم حفظ المشروع ✅';
+    }
+
+    async function loadProject() {
+      try {
+        const raw = localStorage.getItem(storage.project); if (!raw) return;
+        const project = JSON.parse(raw);
+        if (project.sizeKey && sizes[project.sizeKey]) app.sizeKey = project.sizeKey;
+        app.savedLogos = project.savedLogos || app.savedLogos;
+        app.background = { ...app.background, ...project.background, image: await dataURLToImage(project.background?.image || '') };
+        app.textLayers = (project.textLayers || []).map(item => ({ ...createTextLayer(''), ...item }));
+        app.logoLayers = [];
+        for (const item of (project.logoLayers || [])) { app.logoLayers.push({ ...createLogoLayer(null), ...item, image: await dataURLToImage(item.image || '') }); }
+        app.contentOrder = Array.isArray(project.contentOrder) ? [...project.contentOrder] : [];
+        app.frame = { ...app.frame, ...project.frame, image: await dataURLToImage(project.frame?.image || '') };
+        app.activeLayerId = project.activeLayerId || app.background.id;
+        app.projectSavedAt = project.projectSavedAt || null;
+      } catch (error) { console.error(error); }
+      ensureContentOrder();
+      updateCanvasSize();
+      sizeChips.forEach(chip => chip.classList.toggle('active', chip.dataset.size === app.sizeKey));
+      populateSavedFramesSelect(); populateSavedLogosSelect(); syncEditorsFromLayer(); syncLayerSelectionUI(); render();
+      if (app.projectSavedAt) projectText.textContent = `Autosave: آخر حفظ ${app.projectSavedAt}`;
+    }
+
+    function resetProject() {
+      app.background.image = null; app.background.fit = 'cover'; app.textLayers = []; app.logoLayers = []; app.frame.image = null; app.frame.frameId = ''; centerDefaultsForSize(); app.activeLayerId = app.background.id;
+      bgInput.value = ''; logoInput.value = ''; frameInput.value = ''; frameNameInput.value = ''; logoNameInput.value = ''; app.projectSavedAt = null; projectText.textContent = 'Autosave: شغال'; syncEditorsFromLayer(); renderAndMaybeSave('تم Reset للمشروع ✨');
+    }
+
+    function renderAndMaybeSave(message = '') { render(); if (message) statusText.textContent = message; syncEditorsFromLayer(); queueAutosave(); }
+
+    function exportImage(type) {
+      clearTimeout(app.previewTimer); render({ includeEditorOverlay:false, includeGuides:false });
+      const quality = highQualityInput.checked ? 0.96 : 0.88; const link = document.createElement('a'); link.download = type === 'jpg' ? 'football-design.jpg' : 'football-design.png'; link.href = type === 'jpg' ? canvas.toDataURL('image/jpeg', quality) : canvas.toDataURL('image/png'); link.click(); render(); statusText.textContent = 'تم التصدير بدون الحدود الصفراء ✅';
+    }
+
+    sizeChips.forEach(chip => chip.addEventListener('click', () => { if (chip.dataset.size === 'reset') { centerDefaultsForSize(); syncEditorsFromLayer(); renderAndMaybeSave('تم Reset للمقاس ✨'); return; } setSize(chip.dataset.size, true); }));
+    bgInput.addEventListener('change', async () => { app.background.image = await readFileAsImage(bgInput.files[0]); setActiveLayer(app.background.id); resetLayer(); statusText.textContent = 'تم تحميل الصورة الأساسية ✅'; renderAndMaybeSave(); });
+    logoInput.addEventListener('change', async () => {
+      const file = logoInput.files[0];
+      app.tempLogoImage = await readFileAsImage(file);
+      app.tempLogoDataUrl = await fileToDataURL(file);
+      app.tempLogoSourceName = getFileBaseName(file);
+      if (!logoNameInput.value.trim()) logoNameInput.value = app.tempLogoSourceName || '';
+      if (app.tempLogoImage) { addLogoLayer(app.tempLogoImage, logoNameInput.value.trim() || app.tempLogoSourceName || 'لوجو جديد'); statusText.textContent = 'تم تحميل اللوجو كـ Layer ✅'; }
+    });
+    frameInput.addEventListener('change', async () => {
+      const file = frameInput.files[0];
+      app.tempFrameImage = await readFileAsImage(file);
+      app.tempFrameDataUrl = await fileToDataURL(file);
+      app.tempFrameSourceName = getFileBaseName(file);
+      frameNameInput.value = app.tempFrameSourceName || '';
+      if (app.tempFrameImage) statusText.textContent = 'الفريم جاهز، احفظه أو استخدمه الآن ✨';
+    });
+
+    document.getElementById('saveLogoBtn').addEventListener('click', saveLogoToLibrary);
+    document.getElementById('addLogoLayerBtn').addEventListener('click', () => addLogoLayer(app.tempLogoImage, logoNameInput.value.trim() || 'لوجو جديد'));
+    document.getElementById('applySavedLogoBtn').addEventListener('click', applySavedLogoAsLayer);
+    document.getElementById('deleteSavedLogoBtn').addEventListener('click', deleteSavedLogo);
+
+    document.getElementById('saveFrameBtn').addEventListener('click', saveFrameToLibrary);
+    document.getElementById('useFrameTempBtn').addEventListener('click', () => { if (!app.tempFrameImage) return alert('ارفع الفريم الأول.'); app.frame.image = app.tempFrameImage; app.frame.frameId = ''; setActiveLayer(app.frame.id); renderAndMaybeSave('تم تفعيل الفريم ✅'); });
+    document.getElementById('applySavedFrameBtn').addEventListener('click', () => applyFrameById(savedFramesSelect.value));
+    document.getElementById('deleteSavedFrameBtn').addEventListener('click', deleteSelectedFrame);
+    savedFramesSelect.addEventListener('change', () => applyFrameById(savedFramesSelect.value));
+    exportFramesBtn.addEventListener('click', exportFramesLibrary);
+    importFramesBtn.addEventListener('click', () => importFramesInput.click());
+    importFramesInput.addEventListener('change', () => importFramesLibrary(importFramesInput.files[0]));
+    importFramesFolderBtn.addEventListener('click', () => importFramesFolderInput.click());
+    importFramesFolderInput.addEventListener('change', () => importFramesFromFolder(importFramesFolderInput.files));
+    refreshTeamFramesBtn.addEventListener('click', () => loadTeamFramesManifest(true));
+    saveTextStyleBtn.addEventListener('click', saveActiveTextStyle);
+    applyTextStyleBtn.addEventListener('click', applySelectedTextStyle);
+
+    document.getElementById('addTextLayerBtn').addEventListener('click', () => addTextLayer());
+    document.getElementById('duplicateLayerBtn').addEventListener('click', duplicateLayer);
+    document.getElementById('moveUpBtn').addEventListener('click', () => moveActiveLayer('up'));
+    document.getElementById('moveDownBtn').addEventListener('click', () => moveActiveLayer('down'));
+    document.getElementById('deleteLayerBtn').addEventListener('click', () => deleteLayer());
+
+    textValueInput.addEventListener('input', () => { syncTextEditorToLayer(); renderAndMaybeSave(); });
+    quickTextValueInput.addEventListener('input', () => {
+      textValueInput.value = quickTextValueInput.value;
+      directTextInput.value = quickTextValueInput.value;
+      syncTextEditorToLayer();
+      renderAndMaybeSave();
+    });
+    directTextInput.addEventListener('input', () => {
+      textValueInput.value = directTextInput.value;
+      quickTextValueInput.value = directTextInput.value;
+      syncTextEditorToLayer();
+      renderAndMaybeSave();
+    });
+    [fontSizeInput, fontFamilyInput, textColorInput, strokeColorInput, strokeWidthInput, textAlignInput].forEach(el => {
+      el.addEventListener('input', () => {
+        const wasText = getActiveLayer() && getActiveLayer().type === 'text';
+        syncTextEditorToLayer();
+        renderAndMaybeSave();
+        if (wasText && document.activeElement === el) {
+          try { el.focus({ preventScroll: true }); } catch (e) {}
+        }
+      });
+      el.addEventListener('change', () => {
+        const wasText = getActiveLayer() && getActiveLayer().type === 'text';
+        syncTextEditorToLayer();
+        renderAndMaybeSave();
+        if (wasText && document.activeElement === el) {
+          try { el.focus({ preventScroll: true }); } catch (e) {}
+        }
+      });
+    });
+    document.querySelectorAll('#textPresets .preset-btn').forEach(btn => btn.addEventListener('click', () => applyTextPreset(btn.dataset.preset)));
+    document.querySelectorAll('#templateButtons .preset-btn').forEach(btn => btn.addEventListener('click', () => applyTemplate(btn.dataset.template)));
+
+    [layerVisibleInput, layerLockedInput, layerXInput, layerYInput, layerScaleInput, layerRotateInput, bgFitInput].forEach(el => { el.addEventListener('input', applyLayerInputs); el.addEventListener('change', applyLayerInputs); });
+    document.getElementById('nudgeUp').addEventListener('click', () => nudge(0,-1));
+    document.getElementById('nudgeDown').addEventListener('click', () => nudge(0,1));
+    document.getElementById('nudgeLeft').addEventListener('click', () => nudge(-1,0));
+    document.getElementById('nudgeRight').addEventListener('click', () => nudge(1,0));
+    document.getElementById('resetLayerBtn').addEventListener('click', resetLayer);
+    document.getElementById('centerLayerBtn').addEventListener('click', centerLayer);
+
+    showGuidesInput.addEventListener('change', () => render());
+    document.getElementById('renderBtn').addEventListener('click', render);
+    document.getElementById('previewCleanBtn').addEventListener('click', previewCleanExport);
+    document.getElementById('downloadPngBtn').addEventListener('click', () => exportImage('png'));
+    document.getElementById('downloadJpgBtn').addEventListener('click', () => exportImage('jpg'));
+    document.getElementById('toggleGuidesBtn').addEventListener('click', () => { showGuidesInput.checked = !showGuidesInput.checked; render(); statusText.textContent = showGuidesInput.checked ? 'تم إظهار الـ guides ✨' : 'تم إخفاء الـ guides ✨'; });
+    document.getElementById('saveProjectBtn').addEventListener('click', () => saveProject(false));
+    document.getElementById('resetProjectBtn').addEventListener('click', resetProject);
+    document.getElementById('stickyRenderBtn').addEventListener('click', render);
+    document.getElementById('stickyPngBtn').addEventListener('click', () => exportImage('png'));
+    document.getElementById('stickySaveBtn').addEventListener('click', () => saveProject(false));
+
+    canvas.addEventListener('pointerdown', pointerDown);
+    canvas.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    floatingEditBtn.addEventListener('click', () => openDirectTextEditing());
+    textQuickMenu.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const layer = getActiveLayer();
+      if (!layer) return;
+      if (action === 'edit') {
+        if (layer.type === 'text') openDirectTextEditing(layer.id);
+        return;
+      }
+      if (action === 'duplicate') {
+        hideTextQuickMenu();
+        if (layer.type !== 'background' && layer.type !== 'frame') duplicateLayer(layer.id);
+        return;
+      }
+      if (action === 'hide') { layer.visible = false; hideTextQuickMenu(); renderAndMaybeSave('تم إخفاء الـ Layer ✨'); return; }
+      if (action === 'lock') { layer.locked = true; hideTextQuickMenu(); renderAndMaybeSave('تم قفل الـ Layer ✨'); return; }
+      if (action === 'delete') {
+        hideTextQuickMenu();
+        if (layer.type !== 'background' && layer.type !== 'frame') deleteLayer(layer.id);
+      }
+    });
+    canvasShell.addEventListener('scroll', () => updateCanvasFloatingControls(), { passive: true });
+    window.addEventListener('resize', () => updateCanvasFloatingControls());
+    document.addEventListener('pointerdown', (event) => {
+      if (event.target === floatingEditBtn || textQuickMenu.contains(event.target) || canvasShell.contains(event.target)) return;
+      hideTextQuickMenu();
+    });
+    directTextInput.addEventListener('blur', () => {
+      if (app.directEditingLayerId === app.activeLayerId) stopDirectTextEditing();
+    });
+    canvas.addEventListener('pointermove', pointerMove);
+    canvas.addEventListener('pointerup', pointerUp);
+    canvas.addEventListener('pointercancel', pointerUp);
+    canvas.addEventListener('pointerleave', pointerUp);
+
+    async function init() {
+      populatePalette('textPalette', palettes, 'text');
+      populatePalette('strokePalette', palettes, 'stroke');
+      await loadFrames();
+      loadLogos();
+      loadTextStyles();
+      populateSavedFramesSelect();
+      populateSavedLogosSelect();
+      populateSavedTextStyles();
+      renderQuickTextColors();
+      updateCanvasSize();
+      centerDefaultsForSize();
+      addTextLayer('اكتب عنوانك هنا');
+      setActiveLayer(app.background.id);
+      await loadProject();
+      await loadTeamFramesManifest(false);
+      populateSavedFramesSelect();
+      syncLayerSelectionUI();
+      render();
+    }
+    init();
+  </script>
+</body>
+</html>
